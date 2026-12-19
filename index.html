@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mis Notas ✨</title>
+    <!-- Tailwind CSS para el diseño -->
+    <link href="css/output.css" rel="stylesheet">
+    <!-- Font Awesome para iconos -->
+    <link rel="stylesheet" href="icons/css/all.min.css">
+    <!-- Fuente Google: Inter. Estilos personalizados -->
+    <link rel="stylesheet" href="css/styles.css">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f8fafc">
+
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col font-sans selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Barra de navegación superior -->
+    <header class="sticky top-0 z-30 bg-white/80 backdrop-blur-md border-b border-slate-200 px-4 sm:px-6 py-4 shadow-sm">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4">
+            <!-- Logo -->
+            <div class="flex items-center gap-3 w-full sm:w-auto justify-between sm:justify-start">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center text-white shadow-md shadow-indigo-200">
+                        <i class="fa-solid fa-note-sticky text-lg"></i>
+                    </div>
+                    <div>
+                        <h1 class="text-xl font-bold tracking-tight text-slate-900 leading-none">Notas<span class="text-indigo-600">.app</span></h1>
+                        <p class="text-xs text-slate-500 mt-0.5">Tus ideas con estilo ✨</p>
+                    </div>
+                </div>
+                <!-- Botón Nueva Nota (Móvil) -->
+                <button onclick="openModal()" class="sm:hidden bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl font-medium text-sm shadow-sm flex items-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-plus"></i> Nueva
+                </button>
+            </div>
+
+            <!-- Buscador y Botón Desktop -->
+            <div class="flex items-center gap-3 w-full sm:w-auto">
+                <div class="relative flex-1 sm:w-72">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="renderNotes()" placeholder="Buscar notas o emojis..." 
+                           class="w-full pl-10 pr-4 py-2 bg-slate-100 border border-transparent focus:bg-white focus:border-indigo-400 focus:ring-2 focus:ring-indigo-100 rounded-xl text-sm outline-none transition">
+                </div>
+                <button onclick="openModal()" class="hidden sm:flex bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl font-medium text-sm shadow-md shadow-indigo-200 items-center gap-2 transition active:scale-95">
+                    <i class="fa-solid fa-plus"></i> Nueva Nota
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Filtros rápidos -->
+    <div class="max-w-6xl mx-auto w-full px-4 sm:px-6 pt-6 pb-2 flex items-center gap-2 overflow-x-auto">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn active px-4 py-1.5 rounded-full text-sm font-medium bg-slate-800 text-white shadow-sm transition whitespace-nowrap">
+            <i class="fa-solid fa-layer-group mr-1.5"></i> Todas
+        </button>
+        <button onclick="setFilter('pinned')" id="filter-pinned" class="filter-btn px-4 py-1.5 rounded-full text-sm font-medium bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition whitespace-nowrap">
+            <i class="fa-solid fa-thumbtack mr-1.5 text-amber-500"></i> Fijadas
+        </button>
+        <span class="text-xs text-slate-400 ml-auto whitespace-nowrap" id="notesCount">0 notas</span>
+    </div>
+
+    <!-- Contenedor principal de Notas -->
+    <main class="flex-1 max-w-6xl mx-auto w-full px-4 sm:px-6 py-4">
+        <div id="notesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Las notas se generan dinámicamente aquí -->
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="emptyState" class="hidden flex-col items-center justify-center py-20 text-center">
+            <div class="w-20 h-20 rounded-full bg-indigo-50 flex items-center justify-center text-indigo-400 text-3xl mb-4">
+                <i class="fa-regular fa-face-smile-wink"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-slate-800">No hay notas aquí</h3>
+            <p class="text-slate-500 text-sm mt-1 max-w-xs">¡Crea tu primera nota con emojis, ideas o recordatorios importantes!</p>
+            <button onclick="openModal()" class="mt-5 bg-indigo-600 hover:bg-indigo-700 text-white px-5 py-2.5 rounded-xl text-sm font-medium shadow-sm transition">
+                <i class="fa-solid fa-plus mr-2"></i> Crear primera nota
+            </button>
+        </div>
+    </main>
+
+    <!-- Modal para Crear / Editar Nota -->
+    <div id="noteModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-sm p-4">
+        <div id="modalContent" class="w-full max-w-lg rounded-2xl shadow-2xl border border-slate-200 overflow-hidden animate-pop bg-white transition-colors duration-300">
+            <!-- Cabecera del Modal -->
+            <div class="px-5 py-4 border-b border-black/5 flex items-center justify-between">
+                <h2 id="modalTitle" class="font-bold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-indigo-600"></i> Nueva Nota
+                </h2>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-black/5 flex items-center justify-center text-slate-500 transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Formulario -->
+            <div class="p-5 space-y-4">
+                <input type="hidden" id="noteId">
+                
+                <!-- Título -->
+                <div>
+                    <input type="text" id="noteTitle" placeholder="Título de tu nota..." 
+                           class="w-full bg-transparent text-lg font-bold text-slate-900 placeholder-slate-400 outline-none border-b border-transparent focus:border-indigo-300 pb-1 transition">
+                </div>
+
+                <!-- Contenido -->
+                <div>
+                    <textarea id="noteText" rows="6" placeholder="Escribe tus ideas aquí... ¡Usa los emojis de abajo! 🚀" 
+                              class="w-full bg-transparent text-slate-700 placeholder-slate-400 outline-none resize-none leading-relaxed text-sm sm:text-base"></textarea>
+                </div>
+
+                <!-- Barra de Emojis rápidos -->
+                <div class="bg-black/5 rounded-xl p-2.5">
+                    <p class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1.5 px-1">Emojis rápidos</p>
+                    <div class="flex flex-wrap gap-1.5" id="emojiPicker">
+                        <!-- Se llena por JS -->
+                    </div>
+                </div>
+
+                <!-- Selector de Color -->
+                <div class="flex items-center justify-between pt-1">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-medium text-slate-500 mr-1"><i class="fa-solid fa-palette mr-1"></i>Color:</span>
+                        <div class="flex gap-2" id="colorPicker">
+                            <!-- Se llena por JS -->
+                        </div>
+                    </div>
+
+                    <!-- Botón Fijar -->
+                    <button type="button" id="pinToggleBtn" onclick="toggleModalPin()" class="text-xs font-medium px-3 py-1.5 rounded-lg border border-black/10 hover:bg-black/5 transition flex items-center gap-1.5 text-slate-600">
+                        <i class="fa-solid fa-thumbtack"></i> Fijar
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pie del Modal -->
+            <div class="px-5 py-3.5 bg-black/5 border-t border-black/5 flex items-center justify-end gap-2">
+                <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium text-slate-600 hover:bg-black/5 transition">
+                    Cancelar
+                </button>
+                <button onclick="saveNote()" class="px-5 py-2 rounded-xl text-sm font-medium bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition active:scale-95 flex items-center gap-2">
+                    <i class="fa-solid fa-check"></i> Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg text-sm font-medium animate-pop">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastMessage">Acción completada</span>
+    </div>
+
+    <!-- Scripts en orden de dependencia -->
+    <script src="js/config.js"></script>
+    <script src="js/storage.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then((reg) => console.log('Service Worker registrado:', reg.scope))
+        .catch((err) => console.log('Error al registrar SW:', err));
+    });
+  }
+</script>
+  
+</body>
+</html>
